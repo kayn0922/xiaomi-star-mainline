@@ -1,8 +1,8 @@
-From 50ee133ddf757c24011002be06c1064ab84867a0 Mon Sep 17 00:00:00 2001
+From 979c7b158b95ad5bc63ae5e8a31ff37c02c984fa Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
 Date: Fri, 1 Jan 2027 13:25:52 +0800
 Subject: [PATCH 3/3] input: touchscreen: Add ST FTS V521 SPI touch driver
- (vmalloc.h/timer API fixes)
+ (6.18 API fixes)
 
 ---
  drivers/input/touchscreen/Kconfig             |     2 +
@@ -126,7 +126,7 @@ index 000000000..869f65fd6
 +		fts.o
 diff --git a/drivers/input/touchscreen/fts_spi/fts.c b/drivers/input/touchscreen/fts_spi/fts.c
 new file mode 100644
-index 000000000..d07d05851
+index 000000000..3befe61a8
 --- /dev/null
 +++ b/drivers/input/touchscreen/fts_spi/fts.c
 @@ -0,0 +1,8069 @@
@@ -2657,7 +2657,7 @@ index 000000000..d07d05851
 +}
 +static void fts_get_strength_timer(struct timer_list *t)
 +{
-+	struct fts_ts_info *info = from_timer(info, t, strength_timer);
++	struct fts_ts_info *info = timer_container_of(info, t, strength_timer);
 +
 +	if (info->enable_touch_raw) {
 +		schedule_work(&info->strength_work);
