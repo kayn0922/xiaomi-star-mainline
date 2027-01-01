@@ -47,7 +47,7 @@ jobs:
       - name: Build kernel
         run: |
           cd linux-*/
-          make ARCH=arm64 LLVM=1 -j"$(nproc)" Image.gz qcom/sm8350-xiaomi-star.dtb modules
+          make ARCH=arm64 LLVM=1 -j"$(nproc)" Image.gz qcom/sm8350-xiaomi-star.dtb qcom/sm8350-mtp.dtb modules
 
       - name: Build busybox initramfs
         run: |
@@ -128,7 +128,18 @@ jobs:
             --dtb_offset 0x1f00000 \
             --os_version 14.0.0 --os_patch_level 2024-06-05 \
             --output ../boot-star-mainline-v2.img
-          sha256sum ../boot-star-mainline.img ../boot-star-mainline-v2.img arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb
+          # isolation test: generic qcom sm8350-mtp.dtb (no star custom code)
+          cat arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-mtp.dtb > ../Image.gz-dtb-mtp
+          mkbootimg \
+            --kernel ../Image.gz-dtb-mtp \
+            --ramdisk ../initramfs.cpio.gz \
+            --pagesize 4096 --base 0x0 --kernel_offset 0x8000 \
+            --ramdisk_offset 0x1000000 --tags_offset 0x100 \
+            --dtb_offset 0x1f00000 --header_version 1 \
+            --cmdline "clk_ignore_unused pd_ignore_unused console=ttyMSM0,115200n8" \
+            --os_version 14.0.0 --os_patch_level 2099-12 \
+            --output ../boot-mtp-test.img
+          sha256sum ../boot-star-mainline.img ../boot-star-mainline-v2.img ../boot-mtp-test.img arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -137,5 +148,6 @@ jobs:
           path: |
             boot-star-mainline.img
             boot-star-mainline-v2.img
+            boot-mtp-test.img
             initramfs.cpio.gz
           if-no-files-found: error
