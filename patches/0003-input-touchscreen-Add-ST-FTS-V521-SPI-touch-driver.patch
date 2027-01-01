@@ -1,6 +1,6 @@
-From c4790232903fbb1fa144cd15dcaf09a8e33b6225 Mon Sep 17 00:00:00 2001
+From 295b1248690b2899ac99d945847128ae4ad490fe Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
-Date: Fri, 1 Jan 2027 10:28:29 +0800
+Date: Fri, 1 Jan 2027 11:36:28 +0800
 Subject: [PATCH 3/3] input: touchscreen: Add ST FTS V521 SPI touch driver
 
 ---
@@ -26570,7 +26570,7 @@ index 000000000..2df10f719
 +#endif
 diff --git a/drivers/input/touchscreen/fts_spi/fts_lib/ftsIO.c b/drivers/input/touchscreen/fts_spi/fts_lib/ftsIO.c
 new file mode 100644
-index 000000000..3a69dd315
+index 000000000..2125dd618
 --- /dev/null
 +++ b/drivers/input/touchscreen/fts_spi/fts_lib/ftsIO.c
 @@ -0,0 +1,936 @@
@@ -26639,7 +26639,7 @@ index 000000000..3a69dd315
 +	logError(0, "%s openChannel: SAD: %02X \n", tag, I2CSAD);
 +#else
 +	logError(1, "%s %s: spi_master: flags = %04X !\n", tag, __func__,
-+		 ((struct spi_device *)client)->master->flags);
++		 ((struct spi_device *)client)->controller->flags);
 +	logError(1,
 +		 "%s %s: spi_device: max_speed = %d chip select = %02X bits_per_words = %d mode = %04X !\n",
 +		 tag, __func__, ((struct spi_device *)client)->max_speed_hz,
@@ -26677,7 +26677,7 @@ index 000000000..3a69dd315
 +* Retrieve the pointer to the device struct of the IC
 +* @return a the device struct pointer if client was previously set or NULL in all the other cases
 +*/
-+struct device *getDev()
++struct device *getDev(void)
 +{
 +	if (client != NULL)
 +		return &(getClient()->dev);
@@ -26690,7 +26690,7 @@ index 000000000..3a69dd315
 +* Retrieve the pointer of the i2c_client struct representing the IC as i2c slave
 +* @return client if it was previously set or NULL in all the other cases
 +*/
-+struct i2c_client *getClient()
++struct i2c_client *getClient(void)
 +{
 +	if (client != NULL)
 +		return (struct i2c_client *)client;
@@ -26702,7 +26702,7 @@ index 000000000..3a69dd315
 +* Retrieve the pointer of the spi_device struct representing the IC as spi slave
 +* @return client if it was previously set or NULL in all the other cases
 +*/
-+struct spi_device *getClient()
++struct spi_device *getClient(void)
 +{
 +	if (client != NULL)
 +		return (struct spi_device *)client;
