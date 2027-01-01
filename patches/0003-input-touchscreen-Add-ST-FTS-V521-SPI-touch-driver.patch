@@ -1,6 +1,6 @@
-From 295b1248690b2899ac99d945847128ae4ad490fe Mon Sep 17 00:00:00 2001
+From 494e0d6973832d03088e47fe570d435aa01860cd Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
-Date: Fri, 1 Jan 2027 11:36:28 +0800
+Date: Fri, 1 Jan 2027 12:41:23 +0800
 Subject: [PATCH 3/3] input: touchscreen: Add ST FTS V521 SPI touch driver
 
 ---
@@ -27966,7 +27966,7 @@ index 000000000..66d6b40ba
 +#endif
 diff --git a/drivers/input/touchscreen/fts_spi/fts_lib/ftsTest.c b/drivers/input/touchscreen/fts_spi/fts_lib/ftsTest.c
 new file mode 100644
-index 000000000..22cda1b8f
+index 000000000..dad81565c
 --- /dev/null
 +++ b/drivers/input/touchscreen/fts_spi/fts_lib/ftsTest.c
 @@ -0,0 +1,6069 @@
@@ -28030,7 +28030,7 @@ index 000000000..22cda1b8f
 +	/*** Initialize Limit File ***/
 +	limit_file.size = 0;
 +	limit_file.data = NULL;
-+	strlcpy(limit_file.name, " ", MAX_LIMIT_FILE_NAME);
++	strscpy(limit_file.name, " ", MAX_LIMIT_FILE_NAME);
 +	tests.SelfHoverForceRaw = 0;		/* /< SS Hover Force Raw min/Max test */
 +	tests.SelfHoverSenceRaw = 0;		/* /< SS Hover Sence Raw min/Max test */
 +	tests.SelfHoverForceIxTotal = 0;	/* /< SS Hover Total Force Ix min/Max (for each node)* test */
@@ -33727,7 +33727,7 @@ index 000000000..22cda1b8f
 +		file->size = 0;
 +	}
 +
-+	strlcpy(file->name, path, MAX_LIMIT_FILE_NAME);
++	strscpy(file->name, path, MAX_LIMIT_FILE_NAME);
 +
 +	if (strncmp(path, "NULL", 4) == 0) {
 +#ifdef LIMITS_H_FILE
@@ -33815,7 +33815,7 @@ index 000000000..22cda1b8f
 +			logError(0, "%s Limit File was already freed!\n", tag);
 +
 +		file->size = 0;
-+		strlcpy(file->name, " ", MAX_LIMIT_FILE_NAME);
++		strscpy(file->name, " ", MAX_LIMIT_FILE_NAME);
 +		return OK;
 +	} else {
 +		logError(1, "%s Passed a NULL argument! ERROR %08X \n", tag,
@@ -34478,7 +34478,7 @@ index 000000000..048cd42d5
 +#endif
 diff --git a/drivers/input/touchscreen/fts_spi/fts_lib/ftsTool.c b/drivers/input/touchscreen/fts_spi/fts_lib/ftsTool.c
 new file mode 100644
-index 000000000..cccc87753
+index 000000000..a5a2b7eb8
 --- /dev/null
 +++ b/drivers/input/touchscreen/fts_spi/fts_lib/ftsTool.c
 @@ -0,0 +1,649 @@
@@ -34537,7 +34537,7 @@ index 000000000..cccc87753
 +
 +	offset = strlen(label);
 +
-+	strlcpy(result, label, offset);
++	strscpy(result, label, offset);
 +
 +	for (i = 0; i < count; i++) {
 +		snprintf(temp, 4, "%02X ", buff[i]);
@@ -34557,7 +34557,7 @@ index 000000000..cccc87753
 +	    (char *)kmalloc(((offset + 4 * count) + 1) * sizeof(char),
 +			    GFP_KERNEL);
 +	if (result != NULL) {
-+		strlcpy(result, label, offset);
++		strscpy(result, label, offset);
 +
 +		for (i = 0; i < count; i++) {
 +			snprintf(&result[offset], 4, "%02X ", buff[i]);

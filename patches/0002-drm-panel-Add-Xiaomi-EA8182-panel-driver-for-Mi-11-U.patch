@@ -1,6 +1,6 @@
-From 459db95d922633c55b7ec909025253756f67d4b6 Mon Sep 17 00:00:00 2001
+From cdf34645c88acbec10fff30b8c57d7ec5e512bfb Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
-Date: Fri, 1 Jan 2027 11:36:27 +0800
+Date: Fri, 1 Jan 2027 12:41:22 +0800
 Subject: [PATCH 2/3] drm/panel: Add Xiaomi EA8182 panel driver for Mi 11 Ultra
 
 ---
