@@ -21,7 +21,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             clang llvm lld flex bison bc libssl-dev libelf-dev cpio \
-            gcc-aarch64-linux-gnu android-tools-mkbootimg
+            gcc-aarch64-linux-gnu mkbootimg
 
       - name: Download vanilla kernel ${{ inputs.kernel_version }}
         run: |
