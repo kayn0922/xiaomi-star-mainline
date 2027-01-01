@@ -1,6 +1,6 @@
-From aa4838b987eba2b0f1bd3cbc379a8af4558cb3b6 Mon Sep 17 00:00:00 2001
+From c4790232903fbb1fa144cd15dcaf09a8e33b6225 Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
-Date: Fri, 1 Jan 2027 10:05:34 +0800
+Date: Fri, 1 Jan 2027 10:28:29 +0800
 Subject: [PATCH 3/3] input: touchscreen: Add ST FTS V521 SPI touch driver
 
 ---
