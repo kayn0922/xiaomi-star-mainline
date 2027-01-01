@@ -2,11 +2,11 @@
 
 ## Phase 1 内核 bring-up
 
-- [ ] 01 前移 star 板级 DTS 到 6.18.32（基于 strongtz ee4f842+871c9b2，适配 6.18 的 sm8350.dtsi：pwrseq-qcom-wcn 替代旧 qca639x mfd、pmic_glink、GPU/PHY 节点变更）
-- [ ] 02 前移 panel-xiaomi-ea8182 面板驱动到 6.18 DRM API，合入 patches/
-- [ ] 03 前移 ST FTS V521 SPI 触摸驱动（fts_spi）到 6.18，合入 patches/
-- [ ] 04 battmgr/rpmhpd HACK 评估（6.18 可能已不需要，逐项验证）
-- [ ] 05 config/star-bringup.config 校准（defconfig + fragment，CI 内 merge_config）
+- [x] 01 前移 star 板级 DTS 到 6.18.32（基于 strongtz ee4f842+871c9b2，适配 6.18 的 sm8350.dtsi：pwrseq-qcom-wcn 替代旧 qca639x mfd、pmic_glink、GPU/PHY 节点变更）
+- [x] 02 前移 panel-xiaomi-ea8182 面板驱动到 6.18 DRM API，合入 patches/
+- [x] 03 前移 ST FTS V521 SPI 触摸驱动（fts_spi）到 6.18，合入 patches/
+- [x] 04 battmgr/rpmhpd HACK 评估（6.18 可能已不需要，逐项验证）
+- [x] 05 config/star-bringup.config 校准（defconfig + fragment，CI 内 merge_config）
 - [ ] 06 CI 云构建通过，产出 boot-star-mainline.img 工件
 - [ ] 07 实机 `fastboot boot` 验证：pstore/串口日志取得内核启动证据
 - [ ] 08 屏幕点亮 + 亮度可调（与实机面板 ID K2_0A_MP 交叉核对 EA8182 时序）
