@@ -61,12 +61,44 @@ jobs:
           cat > initramfs/init <<'EOF'
           #!/bin/busybox sh
           /bin/busybox --install -s /bin
-          mkdir -p /proc /sys /dev /tmp
+          mkdir -p /proc /sys /dev /tmp /config
           mount -t proc none /proc
           mount -t sysfs none /sys
           mount -t devtmpfs none /dev
-          echo "=== star-mainline initramfs up ==="
-          exec /bin/busybox setsid /bin/busybox sh
+          mount -t configfs none /config 2>/dev/null
+
+          # dump pstore left by a previous crashed boot (two-phase debugging)
+          if [ -d /sys/fs/pstore ] && ls /sys/fs/pstore/* >/dev/null 2>&1; then
+            echo "=== pstore dump start ==="
+            for f in /sys/fs/pstore/*; do
+              echo "--- $f ---"
+              cat "$f"
+            done
+            echo "=== pstore dump end ==="
+          fi
+
+          # USB ACM gadget: serial console visible on host as COM port
+          UDC=$(ls /sys/class/udc 2>/dev/null | head -n1)
+          echo "UDC: $UDC"
+          if [ -n "$UDC" ] && [ -d /config/usb_gadget ]; then
+            mkdir -p /config/usb_gadget/g1/strings/0x409
+            mkdir -p /config/usb_gadget/g1/functions/acm.0
+            mkdir -p /config/usb_gadget/g1/configs/c.1
+            echo 0x18d1 > /config/usb_gadget/g1/idVendor
+            echo 0x4ee4 > /config/usb_gadget/g1/idProduct
+            echo star-mainline > /config/usb_gadget/g1/strings/0x409/product
+            ln -s /config/usb_gadget/g1/functions/acm.0 /config/usb_gadget/g1/configs/c.1/f1
+            echo "$UDC" > /config/usb_gadget/g1/UDC 2>&1
+          fi
+
+          sleep 4
+          if [ -c /dev/ttyGS0 ]; then
+            echo "=== star-mainline ttyGS0 console up ==="
+            ( cat /proc/kmsg > /dev/ttyGS0 ) &
+            exec setsid sh -i < /dev/ttyGS0 > /dev/ttyGS0 2>&1
+          fi
+          echo "=== star-mainline initramfs up (no ttyGS0) ==="
+          exec setsid sh -i
           EOF
           chmod 755 initramfs/init
           cd initramfs && find . | cpio -o -H newc | gzip -9 > ../initramfs.cpio.gz && cd ..
