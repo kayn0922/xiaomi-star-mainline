@@ -106,6 +106,18 @@ jobs:
       - name: Pack boot.img
         run: |
           cd linux-*/
+          # upstream author (Xilin Wu) recipe: legacy Image.gz-dtb + header v1
+          cat arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb > ../Image.gz-dtb
+          mkbootimg \
+            --kernel ../Image.gz-dtb \
+            --ramdisk ../initramfs.cpio.gz \
+            --pagesize 4096 --base 0x0 --kernel_offset 0x8000 \
+            --ramdisk_offset 0x1000000 --tags_offset 0x100 \
+            --dtb_offset 0x1f00000 --header_version 1 \
+            --cmdline "clk_ignore_unused pd_ignore_unused console=ttyMSM0,115200n8" \
+            --os_version 14.0.0 --os_patch_level 2099-12 \
+            --output ../boot-star-mainline.img
+          # keep a v2 variant for comparison experiments
           mkbootimg \
             --kernel arch/arm64/boot/Image.gz \
             --dtb arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb \
@@ -115,8 +127,8 @@ jobs:
             --ramdisk_offset 0x1000000 --tags_offset 0x100 \
             --dtb_offset 0x1f00000 \
             --os_version 14.0.0 --os_patch_level 2024-06-05 \
-            --output ../boot-star-mainline.img
-          sha256sum ../boot-star-mainline.img arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb
+            --output ../boot-star-mainline-v2.img
+          sha256sum ../boot-star-mainline.img ../boot-star-mainline-v2.img arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -124,5 +136,6 @@ jobs:
           name: star-mainline-${{ inputs.kernel_version }}-${{ github.run_number }}
           path: |
             boot-star-mainline.img
+            boot-star-mainline-v2.img
             initramfs.cpio.gz
           if-no-files-found: error
