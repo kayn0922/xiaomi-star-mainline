@@ -1,6 +1,6 @@
-From cdf34645c88acbec10fff30b8c57d7ec5e512bfb Mon Sep 17 00:00:00 2001
+From 1e7850466c6d7906f7d6c347a62e051d49890b6c Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
-Date: Fri, 1 Jan 2027 12:41:22 +0800
+Date: Fri, 1 Jan 2027 13:25:52 +0800
 Subject: [PATCH 2/3] drm/panel: Add Xiaomi EA8182 panel driver for Mi 11 Ultra
 
 ---
@@ -570,3 +570,6 @@ index 000000000..079c12400
 +MODULE_AUTHOR("Xilin Wu <wuxilin123@gmail.com>");
 +MODULE_DESCRIPTION("Panel driver for the Xiaomi EA8182 AMOLED DSI panel");
 +MODULE_LICENSE("GPL");
+-- 
+2.55.0.windows.3
+
