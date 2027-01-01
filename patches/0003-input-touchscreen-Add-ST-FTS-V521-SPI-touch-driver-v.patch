@@ -1,8 +1,8 @@
-From a190efa7d4d97ca6ef8757ffec863a64838bd6ee Mon Sep 17 00:00:00 2001
+From 50ee133ddf757c24011002be06c1064ab84867a0 Mon Sep 17 00:00:00 2001
 From: kayn0922 <kayn0922@users.noreply.github.com>
 Date: Fri, 1 Jan 2027 13:25:52 +0800
 Subject: [PATCH 3/3] input: touchscreen: Add ST FTS V521 SPI touch driver
- (incl. vmalloc.h)
+ (vmalloc.h/timer API fixes)
 
 ---
  drivers/input/touchscreen/Kconfig             |     2 +
@@ -126,7 +126,7 @@ index 000000000..869f65fd6
 +		fts.o
 diff --git a/drivers/input/touchscreen/fts_spi/fts.c b/drivers/input/touchscreen/fts_spi/fts.c
 new file mode 100644
-index 000000000..91adf8c72
+index 000000000..d07d05851
 --- /dev/null
 +++ b/drivers/input/touchscreen/fts_spi/fts.c
 @@ -0,0 +1,8069 @@
@@ -171,6 +171,7 @@ index 000000000..91adf8c72
 +#include <linux/input/mt.h>
 +#include <linux/interrupt.h>
 +#include <linux/hrtimer.h>
++#include <linux/timer.h>
 +#include <linux/delay.h>
 +#include <linux/firmware.h>
 +#include <linux/i2c.h>
@@ -7161,8 +7162,7 @@ index 000000000..91adf8c72
 +
 +	if (of_property_read_bool(np, "fts,reset-gpio-enable")) {
 +		bdata->reset_gpio = of_get_named_gpio(np,
-+							    "fts,reset-gpio", 0,
-+							    NULL);
++						    "fts,reset-gpio", 0);
 +		logError(0, "%s reset_gpio =%d\n", tag, bdata->reset_gpio);
 +	} else {
 +		bdata->reset_gpio = GPIO_NOT_DEFINED;
@@ -8016,7 +8016,7 @@ index 000000000..91adf8c72
 +	class_destroy(info->fts_tp_class);
 +	info->fts_tp_class = NULL;
 +*/
-+	del_timer_sync(&info->strength_timer);
++	timer_delete_sync(&info->strength_timer);
 +	cancel_work_sync(&info->strength_work);
 +ProbeErrorExit_7:
 +	if (info->tp_selftest_proc)
@@ -8111,7 +8111,7 @@ index 000000000..91adf8c72
 +	class_destroy(info->fts_tp_class);
 +	info->fts_tp_class = NULL;
 +*/
-+	del_timer_sync(&info->strength_timer);
++	timer_delete_sync(&info->strength_timer);
 +	cancel_work_sync(&info->strength_work);
 +
 +	fts_enable_reg(info, false);
