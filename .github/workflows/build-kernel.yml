@@ -1,0 +1,96 @@
+name: build-kernel
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_version:
+        description: "kernel.org 原版内核版本"
+        required: false
+        default: "6.18.32"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang llvm lld flex bison bc libssl-dev libelf-dev cpio \
+            gcc-aarch64-linux-gnu android-tools-mkbootimg
+
+      - name: Download vanilla kernel ${{ inputs.kernel_version }}
+        run: |
+          VER=${{ inputs.kernel_version }}
+          curl -fSLO https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${VER}.tar.xz
+          tar -xf linux-${VER}.tar.xz
+
+      - name: Apply star patches
+        run: |
+          cd linux-*
+          for p in ../patches/*.patch; do
+            echo "Applying $p"
+            patch -p1 --forward < "$p"
+          done
+
+      - name: Configure kernel
+        run: |
+          cd linux-*
+          make ARCH=arm64 LLVM=1 defconfig
+          ./scripts/kconfig/merge_config.sh -m .config ../config/star-bringup.config
+          make ARCH=arm64 LLVM=1 olddefconfig
+
+      - name: Build kernel
+        run: |
+          cd linux-*
+          make ARCH=arm64 LLVM=1 -j"$(nproc)" Image.gz qcom/sm8350-xiaomi-star.dtb modules
+
+      - name: Build busybox initramfs
+        run: |
+          mkdir -p initramfs/{bin,proc,sys,dev}
+          APK_URL=$(curl -s https://dl-cdn.alpinelinux.org/alpine/latest-stable/main/aarch64/ \
+            | grep -oE 'busybox-static-[0-9][^"<]*\.apk' | head -1)
+          curl -fsSLo busybox.apk "https://dl-cdn.alpinelinux.org/alpine/latest-stable/main/aarch64/${APK_URL}"
+          tar -xzf busybox.apk -C initramfs bin/busybox.static
+          mv initramfs/bin/busybox.static initramfs/bin/busybox
+          chmod 755 initramfs/bin/busybox
+          cat > initramfs/init <<'EOF'
+          #!/bin/busybox sh
+          /bin/busybox --install -s /bin
+          mkdir -p /proc /sys /dev /tmp
+          mount -t proc none /proc
+          mount -t sysfs none /sys
+          mount -t devtmpfs none /dev
+          echo "=== star-mainline initramfs up ==="
+          exec /bin/busybox setsid /bin/busybox sh
+          EOF
+          chmod 755 initramfs/init
+          cd initramfs && find . | cpio -o -H newc | gzip -9 > ../initramfs.cpio.gz && cd ..
+
+      - name: Pack boot.img
+        run: |
+          cd linux-*
+          mkbootimg \
+            --kernel arch/arm64/boot/Image.gz \
+            --dtb arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb \
+            --ramdisk ../initramfs.cpio.gz \
+            --header_version 2 --pagesize 4096 \
+            --base 0x0 --kernel_offset 0x8000 \
+            --ramdisk_offset 0x1000000 --tags_offset 0x100 \
+            --dtb_offset 0x1f00000 \
+            --os_version 14.0.0 --os_patch_level 2024-06-05 \
+            --output ../boot-star-mainline.img
+          sha256sum ../boot-star-mainline.img arch/arm64/boot/Image.gz arch/arm64/boot/dts/qcom/sm8350-xiaomi-star.dtb
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-mainline-${{ inputs.kernel_version }}-${{ github.run_number }}
+          path: |
+            boot-star-mainline.img
+            initramfs.cpio.gz
+          if-no-files-found: error

@@ -1,0 +1,7 @@
+refs/
+src/
+device-info/backups/
+build/
+logs/
+*.img
+*.cpio.gz
